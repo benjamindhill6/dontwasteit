@@ -165,7 +165,8 @@ export default function NewPost() {
             {org.is_philabundance && <button className={source === 'philabundance' ? 'on' : ''} onClick={() => setSource('philabundance')}>Philabundance</button>}
             {org.is_share && <button className={source === 'share' ? 'on' : ''} onClick={() => setSource('share')}>SHARE</button>}
           </div>
-          {source !== 'none' && <p className="note">For the first two hours, only that provider's client pantries will see it.</p>}
+          {source === 'philabundance' && <p className="note">For the first two hours, only Philabundance client pantries will see it.</p>}
+          {source === 'share' && <p className="note">SHARE food goes out to every pantry right away.</p>}
         </div>
       )}
 

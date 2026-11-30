@@ -355,7 +355,6 @@ export function PantryAlertsSection() {
   const { org } = useAuth()
   if (!org || org.type !== 'pantry') return null
   const r = org.notif_rules ?? {}
-  const providers = [org.is_philabundance && 'Philabundance', org.is_share && 'SHARE'].filter(Boolean).join(' and ')
   return (
     <div className="stack panel">
       <h2>🔔 Pantry alerts</h2>
@@ -363,9 +362,9 @@ export function PantryAlertsSection() {
       {(r.enabled ?? true)
         ? <Summary rows={[['Food types', catList(r.categories)], ['Days', dayList(r.days)], ['How', handoffText(r.handoff)]]} />
         : <p className="big-text">New food alerts are off for the whole pantry.</p>}
-      <p className="note">{providers
-        ? `As a ${providers} client, you hear about ${providers} food during its first 2 hours, before other pantries.`
-        : 'Philabundance and SHARE food reaches you after its first 2 hours, when it opens to every pantry.'}</p>
+      <p className="note">{org.is_philabundance
+        ? 'As a Philabundance client, you hear about Philabundance food during its first 2 hours, before other pantries.'
+        : 'Philabundance food reaches you after its first 2 hours, when it opens to every pantry.'}</p>
       <Link className="btn secondary" to="/profile/alerts/pantry">Change pantry alerts</Link>
     </div>
   )
