@@ -42,13 +42,16 @@ Deno.serve(handle(async (req) => {
   const isNew = !b.id;
   if (isNew && !caller.is_platform_admin) return json({ error: "Only admins can add organizations" }, 403);
   if (!isNew && !caller.is_platform_admin) {
-    if (caller.org_id !== b.id || caller.org_type !== "pantry") return json({ error: "Not allowed" }, 403);
+    // Pantry and restaurant/store contacts can edit their own organization's info.
+    if (caller.org_id !== b.id || !caller.org_type) return json({ error: "Not allowed" }, 403);
   }
 
   for (const k of ["name", "street", "city", "state", "zip"]) {
     if (!b[k] || !String(b[k]).trim()) return json({ error: `${k} is required` }, 400);
   }
-  const type = b.type ?? "pantry";
+  // Only an admin picks the type. Everyone else keeps their organization's current type, so a
+  // restaurant/store can't turn itself into a pantry (and gain Offers and claiming).
+  const type = caller.is_platform_admin ? (b.type ?? "pantry") : caller.org_type;
   const delivery = b.delivery_miles === "" || b.delivery_miles == null ? null : Number(b.delivery_miles);
   const pickup = b.pickup_miles === "" || b.pickup_miles == null ? null : Number(b.pickup_miles);
   if (type === "pantry" && (delivery == null || pickup == null || delivery < 0 || pickup < 0)) {
