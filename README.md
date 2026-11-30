@@ -8,7 +8,7 @@ Live site: https://dontwasteit.net (the domain is on Cloudflare; the old https:/
 
 - Invite-only accounts, platform admin console, organizations with geocoded addresses and distance settings
 - Surplus posts: 5-step flow, up to 3 compressed photos, pickup and/or delivery windows, source
-- Swipe-through offers with distance rules and the Philabundance/SHARE 2-hour window
+- Swipe-through offers with distance rules and the Philabundance 2-hour window (SHARE food opens to everyone right away)
 - Claims: whole/partial, propose and confirm a time, release, complete, one-tap Text
 - Claim windows ending: other pantries only see a post while a pickup or delivery window they can use is still open. When every window has ended with food left, the post waits in the poster's Activity under "Claim windows ended" with two choices: open a new claim window (back in Offers, alerts go out like a new post, 7-day expiry restarts) or close it out (claims already made stay). See `0005_claim_windows_end.sql`.
 - Transportation: Activity > Transportation (header button) lists open pickups you're doing, deliveries coming to you, deliveries you're making and pickups other pantries are making from you, each soonest first. A Calendar view button there shows all of them on a 7-day week grid (today plus six days), color coded by direction; tap one for details by the agreed claim time, with the address (opens in Maps), the items and a Contact button.
