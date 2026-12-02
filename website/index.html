@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Don't Waste It!</title>
+    <meta name="description" content="Food pantries sharing surplus food with each other." />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#1f7a4d" />
+    <style>
+      :root { --bg: #fbf8f2; --ink: #1d2320; --muted: #5b655f; --green: #1f7a4d; --green-ink: #fff; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #121715; --ink: #f1f3f0; --muted: #a7b0aa; --green: #3fb27a; --green-ink: #07130d; }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.45; font-size: 18px; }
+      main { min-height: 100%; max-width: 460px; margin: 0 auto; padding: 48px 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
+      img { width: 96px; height: 96px; border-radius: 22px; }
+      h1 { font-size: 2rem; margin: 0; }
+      p { margin: 0; color: var(--muted); }
+      .button { display: block; width: 100%; padding: 16px; border-radius: 16px; background: var(--green); color: var(--green-ink); font-size: 1.15rem; font-weight: 700; text-decoration: none; margin-top: 8px; }
+      .small { font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1>Don't Waste It!</h1>
+      <p>Food pantries sharing surplus food with each other.</p>
+      <p>Our website is coming soon.</p>
+      <a class="button" id="open" href="https://app.dontwasteit.net/">Open the app</a>
+      <p class="small">Already a member? The app now lives at app.dontwasteit.net. If you added it to your home screen from this address, add it again from there and turn alerts back on in Profile.</p>
+    </main>
+    <script>
+      // Old links into the app (dontwasteit.net/some/page) open the same page in the app.
+      if (location.pathname !== '/') document.getElementById('open').href = 'https://app.dontwasteit.net' + location.pathname + location.search
+      // Remove the app's old service worker for people who used the app at this address (see sw.js).
+      if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()))
+    </script>
+  </body>
+</html>
