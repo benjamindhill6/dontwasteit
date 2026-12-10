@@ -133,8 +133,11 @@ export function Contacts({ orgId, meId }: { orgId: string; meId: string }) {
 
 /** Everyone at the organization, with deactivate and reactivate. Reloads when `version` changes. */
 export function ContactList({ orgId, meId, version }: { orgId: string; meId: string; version?: number }) {
+  const { me } = useAuth()
+  const isAdmin = !!me?.is_platform_admin
   const [people, setPeople] = useState<Person[]>([])
   const [err, setErr] = useState<string | null>(null)
+  const [pwFor, setPwFor] = useState<string | null>(null) // person whose password tools are open
 
   const load = async () => {
     const { data } = await supabase.from('people').select('*').eq('org_id', orgId).order('name')
@@ -152,12 +155,80 @@ export function ContactList({ orgId, meId, version }: { orgId: string; meId: str
     <div className="stack panel">
       <h2>Contacts</h2>
       {people.map((p) => (
-        <div key={p.id} className="row between">
-          <div><strong>{p.name}</strong>{!p.active && <span className="pill done">Deactivated</span>}<br /><span className="muted">{p.email}{p.phone ? ` · ${p.phone}` : ''}</span></div>
-          {p.id !== meId && <button className="btn link" onClick={() => toggle(p)}>{p.active ? 'Deactivate' : 'Reactivate'}</button>}
+        <div key={p.id} className="stack">
+          <div className="row between">
+            <div><strong>{p.name}</strong>{!p.active && <span className="pill done">Deactivated</span>}<br /><span className="muted">{p.email}{p.phone ? ` · ${p.phone}` : ''}</span></div>
+            {p.id !== meId && (
+              <div className="row">
+                {isAdmin && p.active && (
+                  <button className="btn link" onClick={() => setPwFor(pwFor === p.id ? null : p.id)}>Password</button>
+                )}
+                <button className="btn link" onClick={() => toggle(p)}>{p.active ? 'Deactivate' : 'Reactivate'}</button>
+              </div>
+            )}
+          </div>
+          {isAdmin && pwFor === p.id && <PasswordTools person={p} onDone={() => setPwFor(null)} />}
         </div>
       ))}
       {err && <p className="error" role="alert">{err}</p>}
+    </div>
+  )
+}
+
+/** Platform admin only: set a new password for someone, email them a reset link, or copy a reset link to text them. */
+function PasswordTools({ person, onDone }: { person: Person; onDone: () => void }) {
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [link, setLink] = useState<string | null>(null)
+  const redirect_to = `${window.location.origin}/set-password`
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true); setErr(null); setMsg(null)
+    try { await fn() } catch (x) { setErr((x as Error).message) }
+    setBusy(false)
+  }
+
+  const setPw = (e: React.FormEvent) => {
+    e.preventDefault()
+    run(async () => {
+      await callFn('manage-person', { action: 'set_password', person_id: person.id, password })
+      setMsg(`Password changed for ${person.name}. Give them the new one; they can change it under Profile.`)
+      setPassword('')
+    })
+  }
+  const emailReset = () => run(async () => {
+    const r = await callFn<{ email: string }>('manage-person', { action: 'reset_email', person_id: person.id, redirect_to })
+    setMsg(`Reset email sent to ${r.email}. The link works once and expires after about an hour.`)
+  })
+  const copyLink = () => run(async () => {
+    const r = await callFn<{ link: string }>('manage-person', { action: 'reset_link', person_id: person.id, redirect_to })
+    setLink(r.link)
+    try { await navigator.clipboard.writeText(r.link); setMsg('Reset link copied. Text it to them; it works once and expires after about an hour.') }
+    catch { setMsg('Here is the reset link. Copy it and text it to them; it works once and expires after about an hour.') }
+  })
+
+  return (
+    <div className="stack panel">
+      <form className="stack" onSubmit={setPw}>
+        <label>New password for {person.name} (at least 8 characters)
+          <div className="row">
+            <input type="text" required minLength={8} autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button type="button" className="btn secondary" onClick={() => setPassword(makePassword())}>Generate</button>
+          </div>
+        </label>
+        <button className="btn" disabled={busy}>Set password</button>
+      </form>
+      <p className="muted">Or let them choose their own:</p>
+      <div className="row">
+        <button type="button" className="btn secondary" disabled={busy} onClick={emailReset}>Email a reset link</button>
+        <button type="button" className="btn secondary" disabled={busy} onClick={copyLink}>Copy a reset link</button>
+      </div>
+      {link && <input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Reset link" />}
+      {msg && <p className="ok" role="status">{msg}</p>}
+      {err && <p className="error" role="alert">{err}</p>}
+      <button type="button" className="btn link" onClick={onDone}>Close</button>
     </div>
   )
 }
