@@ -104,7 +104,7 @@ export default function App() {
           <Route path={PRIVACY.path} element={<LegalPage doc={PRIVACY} />} />
           {isPantry && <Route path="/profile/alerts/mine" element={<MyAlertLimits />} />}
           {isPantry && <Route path="/profile/alerts/pantry" element={<PantryAlertRules />} />}
-          {isAdmin && <Route path="/admin" element={<Admin />} />}
+          {isAdmin && <Route path="/admin/*" element={<Admin />} />}
           <Route path="*" element={<Navigate to={landing} replace />} />
         </Routes>
       </main>

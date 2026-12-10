@@ -156,3 +156,14 @@ label.check input { width: 28px; height: 28px; min-height: 0; flex: none; }
 .cal-extra h2 { font-size: 1rem; margin: 4px 0 0; }
 .cal-row { font: inherit; color: var(--ink); text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--k); background: var(--surface); min-height: 48px; cursor: pointer; }
 .cal-row .muted { margin-left: auto; }
+
+/* Admin: Details / Users tabs on an organization */
+.org-sub { margin: -4px 0 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tabs { display: flex; border-bottom: 2px solid var(--line); margin-bottom: 14px; }
+.tabs a { flex: 1; text-align: center; padding: 12px 8px; font-weight: 700; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs a.active { color: var(--ink); border-bottom-color: var(--green); }
+.danger-zone { margin-top: 24px; border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.page-head .btn.link { white-space: nowrap; }
+.contact-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 10px; }
+.contact-info { min-width: 0; overflow-wrap: break-word; }
+.contact-actions { margin-left: -8px; }
