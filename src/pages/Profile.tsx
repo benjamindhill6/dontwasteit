@@ -62,7 +62,9 @@ export default function Profile() {
   )
 }
 
-export function OrgForm({ org, onSaved, admin, title }: { org: Partial<Org>; onSaved: () => void; admin?: boolean; title?: string }) {
+export function OrgForm({ org, onSaved, onCreated, admin, title }: {
+  org: Partial<Org>; onSaved: () => void; onCreated?: (created: Org) => void; admin?: boolean; title?: string
+}) {
   const [f, setF] = useState({
     name: org.name ?? '', street: org.street ?? '', city: org.city ?? '', state: org.state ?? 'PA', zip: org.zip ?? '',
     type: org.type ?? 'pantry',
@@ -79,9 +81,10 @@ export function OrgForm({ org, onSaved, admin, title }: { org: Partial<Org>; onS
     e.preventDefault()
     setBusy(true); setErr(null); setMsg(null)
     try {
-      await callFn('save-organization', { ...f, id: org.id })
+      const r = await callFn<{ organization: Org }>('save-organization', { ...f, id: org.id })
       setMsg('Saved.')
       onSaved()
+      if (!org.id && r?.organization) onCreated?.(r.organization)
     } catch (x) { setErr((x as Error).message) }
     setBusy(false)
   }
@@ -122,17 +125,8 @@ export function OrgForm({ org, onSaved, admin, title }: { org: Partial<Org>; onS
   )
 }
 
-/** Contact list plus the add form, together (used on the Admin page). */
-export function Contacts({ orgId, meId }: { orgId: string; meId: string }) {
-  const [version, setVersion] = useState(0)
-  return <>
-    <ContactList orgId={orgId} meId={meId} version={version} />
-    <AddContact orgId={orgId} onAdded={() => setVersion((v) => v + 1)} />
-  </>
-}
-
 /** Everyone at the organization, with deactivate and reactivate. Reloads when `version` changes. */
-export function ContactList({ orgId, meId, version }: { orgId: string; meId: string; version?: number }) {
+export function ContactList({ orgId, meId, version, title = 'Contacts' }: { orgId: string; meId: string; version?: number; title?: string | null }) {
   const { me } = useAuth()
   const isAdmin = !!me?.is_platform_admin
   const [people, setPeople] = useState<Person[]>([])
@@ -153,13 +147,14 @@ export function ContactList({ orgId, meId, version }: { orgId: string; meId: str
 
   return (
     <div className="stack panel">
-      <h2>Contacts</h2>
+      {title && <h2>{title}</h2>}
+      {people.length === 0 && <p className="muted">No one yet.</p>}
       {people.map((p) => (
         <div key={p.id} className="stack">
-          <div className="row between">
-            <div><strong>{p.name}</strong>{!p.active && <span className="pill done">Deactivated</span>}<br /><span className="muted">{p.email}{p.phone ? ` · ${p.phone}` : ''}</span></div>
+          <div className="contact-row">
+            <div className="contact-info"><strong>{p.name}</strong>{!p.active && <span className="pill done">Deactivated</span>}<br /><span className="muted">{p.email}{p.phone ? ` · ${p.phone}` : ''}</span></div>
             {p.id !== meId && (
-              <div className="row">
+              <div className="row contact-actions">
                 {isAdmin && p.active && (
                   <button className="btn link" onClick={() => setPwFor(pwFor === p.id ? null : p.id)}>Password</button>
                 )}
