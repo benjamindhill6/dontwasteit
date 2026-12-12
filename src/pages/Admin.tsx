@@ -5,6 +5,7 @@ import { callFn, supabase } from '../lib/supabase'
 import type { Org } from '../lib/types'
 import { Page } from '../components/Common'
 import { AddContact, ContactList, OrgForm } from './Profile'
+import { DonationReportBody } from './DonationReport'
 
 /** Platform admin area. Each organization has its own Details and Users screens, each with its own URL
     so the phone's back button steps back through them. */
@@ -16,12 +17,13 @@ export default function Admin() {
       <Route path="org/:id" element={<Navigate to="details" replace />} />
       <Route path="org/:id/details" element={<OrgScreen tab="details" />} />
       <Route path="org/:id/users" element={<OrgScreen tab="users" />} />
+      <Route path="org/:id/report" element={<OrgScreen tab="report" />} />
       <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>
   )
 }
 
-const BackToAll = () => <NavLink className="btn link" to="/admin">‹ All</NavLink>
+const BackToAll = () => <NavLink className="btn link no-print" to="/admin">‹ All</NavLink>
 
 function OrgList() {
   const [orgs, setOrgs] = useState<Org[]>([])
@@ -63,7 +65,7 @@ function NewOrg() {
   )
 }
 
-function OrgScreen({ tab }: { tab: 'details' | 'users' }) {
+function OrgScreen({ tab }: { tab: 'details' | 'users' | 'report' }) {
   const { id } = useParams()
   const { me } = useAuth()
   const [org, setOrg] = useState<Org | null | undefined>(undefined) // undefined while loading, null if not found
@@ -79,17 +81,18 @@ function OrgScreen({ tab }: { tab: 'details' | 'users' }) {
 
   return (
     <Page title={org.name} action={<BackToAll />}>
-      <p className="muted org-sub">
+      <p className="muted org-sub no-print">
         {org.type === 'pantry' ? 'Pantry' : 'Restaurant / store'} · {org.city}, {org.state}
         {!org.active && <span className="pill done">Inactive</span>}
       </p>
-      <nav className="tabs" aria-label="Organization">
+      <nav className="tabs no-print" aria-label="Organization">
         <NavLink to={`/admin/org/${org.id}/details`} replace>Details</NavLink>
         <NavLink to={`/admin/org/${org.id}/users`} replace>Users</NavLink>
+        <NavLink to={`/admin/org/${org.id}/report`} replace>Report</NavLink>
       </nav>
-      {tab === 'details'
-        ? <DetailsTab key={org.id} org={org} onChanged={load} />
-        : <UsersTab key={org.id} org={org} meId={me!.id} />}
+      {tab === 'details' && <DetailsTab key={org.id} org={org} onChanged={load} />}
+      {tab === 'users' && <UsersTab key={org.id} org={org} meId={me!.id} />}
+      {tab === 'report' && <DonationReportBody key={org.id} org={org} />}
     </Page>
   )
 }

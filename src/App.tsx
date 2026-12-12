@@ -11,6 +11,7 @@ import Profile from './pages/Profile'
 import Transportation from './pages/Transportation'
 import TransportCalendar from './pages/TransportCalendar'
 import Admin from './pages/Admin'
+import DonationReport from './pages/DonationReport'
 import Alerts, { MyAlertLimits, PantryAlertRules } from './pages/Alerts'
 import { syncPush } from './lib/push'
 import { AgreeScreen, LegalPage } from './pages/Legal'
@@ -98,6 +99,7 @@ export default function App() {
           {canPost && <Route path="/activity" element={<Activity />} />}
           {canPost && <Route path="/activity/transportation" element={<Transportation />} />}
           {canPost && <Route path="/activity/transportation/calendar" element={<TransportCalendar />} />}
+          {canPost && <Route path="/activity/report" element={<DonationReport />} />}
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/alerts" element={<Alerts />} />
           <Route path={TERMS.path} element={<LegalPage doc={TERMS} />} />
