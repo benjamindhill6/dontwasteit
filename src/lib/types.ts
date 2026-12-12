@@ -6,6 +6,8 @@ export type Org = {
   city: string
   state: string
   zip: string
+  legal_name?: string | null
+  ein?: string | null
   delivery_miles: number | null
   pickup_miles: number | null
   is_philabundance: boolean

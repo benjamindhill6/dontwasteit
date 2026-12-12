@@ -58,6 +58,18 @@ Deno.serve(handle(async (req) => {
     return json({ error: "Delivery and pickup distances are required for pantries" }, 400);
   }
 
+  // Pantries need the legal name and EIN of the charity that receives food, for donors' tax records.
+  // Accept 123456789 or 12-3456789 and store 12-3456789.
+  let legalName: string | null = null;
+  let ein: string | null = null;
+  if (type === "pantry") {
+    legalName = String(b.legal_name ?? "").trim();
+    const digits = String(b.ein ?? "").replace(/[^0-9]/g, "");
+    if (!legalName) return json({ error: "Legal name is required for pantries" }, 400);
+    if (digits.length !== 9) return json({ error: "EIN must be 9 digits, like 12-3456789" }, 400);
+    ein = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+  }
+
   const geo = await geocode(b.street, b.city, b.state, b.zip);
   if (!geo) return json({ error: "We couldn't find that address. Check the street, city, state and ZIP." }, 422);
 
@@ -68,6 +80,8 @@ Deno.serve(handle(async (req) => {
   if (type === "pantry") {
     row.is_philabundance = !!b.is_philabundance;
     row.is_share = !!b.is_share;
+    row.legal_name = legalName;
+    row.ein = ein;
   }
   if (caller.is_platform_admin) {
     row.type = type;

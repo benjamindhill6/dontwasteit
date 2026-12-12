@@ -28,13 +28,17 @@ const ul = (...items: (string | [string, string])[]): Block => ({
   items: items.map((i) => (typeof i === 'string' ? { t: i } : { b: i[0], t: i[1] })),
 })
 
+/** The first User Agreement version with the pantry donation terms ("Food your pantry receives").
+    Donation reports count a pantry as having accepted them from this version on. */
+export const DONATION_TERMS_SINCE = '2026-12-12'
+
 export const TERMS: LegalDoc = {
   id: 'terms',
   title: "Don't Waste It! User Agreement",
   short: 'User Agreement',
   path: '/profile/terms',
-  version: '2026-11-18',
-  date: 'November 18, 2026',
+  version: '2026-12-12',
+  date: 'December 12, 2026',
   blocks: [
     h('The short version'),
     p('This agreement is between you and Braxton Executive Services LLC ("we" or "us") and covers your use of Don\'t Waste It! (the "app"). By accepting an invitation, signing in or using the app, you agree to it. If you are using the app for a pantry or business, you confirm you have the authority to do that on its behalf.'),
@@ -63,9 +67,19 @@ export const TERMS: LegalDoc = {
       ['Be accurate.', ' Describe food honestly, including quantities, categories and best-by dates. Mark food as coming from Philabundance or SHARE only if it truly does and your pantry is a client of that provider. Follow the rules of any agreement you have with those providers.'],
       ['Be reliable.', ' A claim holds the food for one pantry. If you cannot complete a pickup or delivery, release the claim promptly so others can take it.'],
       ['Arrange the handoff yourselves.', ' The app helps you agree on a time. Users handle pickup, delivery, transport and any follow-up on their own, and are responsible for their own drivers, vehicles and volunteers.'],
-      ['Completing an exchange.', ' Either pantry marking an exchange complete closes it. We do not decide disputes between users, and the app is not proof of what was agreed or delivered.'],
+      ['Completing an exchange.', ' Either side marking an exchange complete closes it. The app keeps a record of completed exchanges and can produce a donation report from them, but we do not check that the record is right, and we do not decide disputes between users.'],
     ),
     p('We do not promise that any post will be claimed, that any food will be available, or that any other user will show up or behave well.'),
+
+    h('Food your pantry receives'),
+    p('This section applies to pantries. Food your pantry receives through the app is a donation, and the restaurant, store or pantry that gave it may rely on what follows for its tax records. By accepting this agreement for your pantry, you confirm on its behalf that:'),
+    ul(
+      ['Care of the needy.', ' Your pantry will use donated food only for the care of the ill, the needy or infants, as part of its charitable work.'],
+      ['Not sold or traded.', ' Your pantry will not sell donated food or trade it for money, other property or services. It may pass food along for free to another charity that uses it the same way.'],
+      ['Nothing in exchange.', ' Your pantry gives the donor no goods or services in return for the food.'],
+      ['Accurate tax details.', " The legal name and EIN on your pantry's profile are correct and belong to the tax-exempt organization that receives the food. If a church or other charity runs your pantry, use its legal name and EIN. Keep them up to date."],
+    ),
+    p("The app records when each contact accepts this agreement. A donor's donation report shows your pantry's legal name and EIN, the date your pantry accepted these terms, and the food it received from that donor. We do not give tax advice, and we do not decide what any donor may deduct or how it values the food."),
 
     h('Food safety and the law'),
     p(' We take no responsibility for the quality or safety of any food transferred through the app. The organization offering food, whether a pantry, restaurant or store, is responsible for making sure it is safe and fit to give away. The pantry receiving it is responsible for checking it and deciding whether it is safe to accept, store and hand out. Each side has to satisfy itself. Neither can rely on us or on the app to do it.', 'We are not responsible for the food.'),
@@ -117,8 +131,8 @@ export const PRIVACY: LegalDoc = {
   title: "Don't Waste It! Privacy Policy",
   short: 'Privacy Policy',
   path: '/profile/privacy',
-  version: '2026-11-17',
-  date: 'November 17, 2026',
+  version: '2026-12-12',
+  date: 'December 12, 2026',
   blocks: [
     h('The short version'),
     p('Don\'t Waste It! is a free, invite-only web app where food pantries, restaurants and stores share surplus food. This policy explains what information the app holds and what we do with it. The app is operated by Braxton Executive Services LLC ("we" or "us").'),
@@ -129,8 +143,8 @@ export const PRIVACY: LegalDoc = {
     p('We collect the following, and nothing more:'),
     ul(
       ['Your account.', ' Your name, email address and phone number. Your email is used to sign you in. An admin creates every account, so we hold only what an admin or someone at your organization entered for you.'],
-      ['Your organization.', ' Pantry or business name, full street address, delivery and pickup distances, whether it is a Philabundance or SHARE client, and its serving schedule.'],
-      ['What you post.', ' Food line items, categories, quantities, best-by dates, pickup and delivery windows, needs, and up to three photos per surplus post.'],
+      ['Your organization.', ' Pantry or business name, full street address, delivery and pickup distances, whether it is a Philabundance or SHARE client, and its serving schedule. For pantries, also the legal name and EIN (federal tax ID) of the charity that receives the food.'],
+      ['What you post.', ' Food line items, categories, quantities, best-by dates, pickup and delivery windows, needs, up to three photos per surplus post, and, if a donor chooses to enter it, what the food cost them.'],
       ['Exchange activity.', ' Claims, proposed times, releases, edits and completions, including who did what and when.'],
       ['Your alert settings and device.', ' Your notification choices, and the device address your browser or phone gives us so we can send push alerts.'],
       ['Technical records.', ' Standard logs that our hosting and database providers keep when you use the app, such as IP address and browser type.'],
@@ -141,7 +155,7 @@ export const PRIVACY: LegalDoc = {
     p('The only personal information that belongs in the app is your name, email address and phone number, and only so people can share food. Please do not enter anything else about yourself or anyone else. In particular, never put these in the app, including in post descriptions, item names, photos or any free-text field:'),
     ul(
       'Anything about the people your pantry serves, such as names, households, addresses, income, health, immigration status or other personal circumstances',
-      'Government ID numbers, Social Security numbers, bank or card numbers, or passwords',
+      "Government ID numbers, Social Security numbers, bank or card numbers, or passwords (your pantry's EIN, in the field the profile asks for it, is the one exception)",
       'Photos of people, faces, license plates, mail, forms or documents',
       'Any other sensitive or private information',
     ),
@@ -154,7 +168,7 @@ export const PRIVACY: LegalDoc = {
       'To show posts and needs to the right organizations, based on distance, provider priority and notification settings',
       'To send push alerts and to let people schedule and complete exchanges',
       'To let approved organizations contact each other about food',
-      'To produce admin reports of completed exchanges',
+      'To produce admin reports of completed exchanges, and donation reports for the organizations that gave the food',
       'To fix problems, keep the app running and contact you about the service',
     ),
     p('We do not use your information for advertising, marketing or sales of any kind. That includes marketing for any other business, service or project that the people running this app are involved in. We do not build profiles about you, and we do not use your information to train advertising or data products.'),
@@ -164,6 +178,7 @@ export const PRIVACY: LegalDoc = {
     p('', 'Inside the app'),
     ul(
       ['Other organizations.', " Every approved pantry can see the name and phone number of every contact, at all times, so people can text each other to arrange a handoff. The Text button opens your phone's messaging app with that number filled in. Your email address is not shown to other organizations. Only admins and the other contacts at your own organization can see it."],
+      ['Pantry tax details.', " A pantry's legal name and EIN are visible to approved organizations and appear on the donation reports of restaurants, stores and pantries that gave it food, along with the date the pantry accepted the User Agreement. A donor's cost figures are visible only to that donor and to admins."],
       ['Posts and schedules.', " Surplus posts, needs and serving schedules are visible to approved organizations under the app's distance and provider-priority rules."],
       ['Admins.', ' Platform admins can see everything in the app and can run and download reports of completed exchanges.'],
     ),
