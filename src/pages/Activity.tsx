@@ -181,6 +181,11 @@ export default function Activity() {
         <p className="muted">History goes back three months. Need something older? Email Ben at <a href="mailto:benjamindhill6@gmail.com">benjamindhill6@gmail.com</a> and he'll pull it for you.</p>
       </Section>
 
+      <Link className="panel report-link" to="/activity/report">
+        <strong>🧾 Donation report</strong>
+        <span className="muted">Everything you posted that was picked up or delivered, this year or last. Print it or download a spreadsheet for your records.</span>
+      </Link>
+
       {relisting && (
         <RelistSheet post={relisting} onClose={() => setRelisting(null)} onDone={() => { setRelisting(null); load() }} />
       )}
