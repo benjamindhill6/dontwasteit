@@ -7,8 +7,10 @@ import { compressImage, windowsPayload } from '../lib/format'
 import { WindowSummary, WindowsPicker, defaultWindow, windowsError } from '../components/TimePickers'
 import { Note, Page } from '../components/Common'
 
-type Line = { name: string; category: string; quantity: string; unit: string; best_by: string }
-const blank = (): Line => ({ name: '', category: 'produce', quantity: '1', unit: 'boxes', best_by: '' })
+type Line = { name: string; category: string; quantity: string; unit: string; best_by: string; cost: string }
+const blank = (): Line => ({ name: '', category: 'produce', quantity: '1', unit: 'boxes', best_by: '', cost: '' })
+/** The optional cost per unit as a number, or null when blank. */
+const costOf = (l: Line) => { const t = l.cost.replace(/[$,\s]/g, ''); return t === '' ? null : Number(t) }
 
 const STEPS = ['Items', 'Photos', 'Handoff', 'Source', 'Review']
 
@@ -36,6 +38,7 @@ export default function NewPost() {
   function validate(s: number): string | null {
     if (s === 0) {
       if (lines.some((l) => !l.name.trim() || !l.unit.trim() || !(Number(l.quantity) > 0))) return 'Every item needs a name, a unit and a quantity above zero.'
+      if (lines.some((l) => { const c = costOf(l); return c != null && !(Number.isFinite(c) && c >= 0) })) return 'Enter cost as a dollar amount, like 2.50, or leave it blank.'
     }
     if (s === 2) {
       if (!pickup && !delivery) return 'Offer pickup, delivery, or both.'
@@ -76,9 +79,9 @@ export default function NewPost() {
         if (error) throw error
         paths.push(path)
       }
-      const { error } = await supabase.rpc('create_surplus_post', {
+      const { data: postId, error } = await supabase.rpc('create_surplus_post', {
         p_payload: {
-          items: lines.map((l) => ({ ...l, quantity: Number(l.quantity) })),
+          items: lines.map(({ cost: _cost, ...l }) => ({ ...l, quantity: Number(l.quantity) })),
           require_all: requireAll,
           photos: paths,
           source,
@@ -87,6 +90,16 @@ export default function NewPost() {
         },
       })
       if (error) throw error
+      // Costs are private to the donor, so they go to their own table after the post exists,
+      // not into the post (which pantries can read). A failure here doesn't undo the post:
+      // costs can still be entered later on the donation report.
+      if (lines.some((l) => costOf(l) != null)) {
+        const { data: saved } = await supabase.from('line_items').select('id,position').eq('post_id', postId as string).order('position')
+        await Promise.all((saved ?? []).map((li: { id: string; position: number }) => {
+          const c = costOf(lines[li.position])
+          return c != null ? supabase.rpc('set_unit_cost', { p_line: li.id, p_cost: c }) : null
+        }))
+      }
       nav('/activity')
     } catch (e) {
       setErr((e as Error).message)
@@ -115,6 +128,10 @@ export default function NewPost() {
                 <label>Unit<input value={l.unit} onChange={(e) => setLine(i, { unit: e.target.value })} placeholder="boxes, cases, bags" /></label>
               </div>
               <label>Best by (optional)<input type="date" value={l.best_by} onChange={(e) => setLine(i, { best_by: e.target.value })} /></label>
+              <label>Your cost per unit (optional)
+                <input inputMode="decimal" placeholder="$0.00" value={l.cost} onChange={(e) => setLine(i, { cost: e.target.value })} />
+                <span className="muted">For your donation report. Only your organization and admins see it, never the pantries.</span>
+              </label>
               {lines.length > 1 && <button className="btn link" onClick={() => setLines(lines.filter((_, j) => j !== i))}>Remove this item</button>}
             </div>
           ))}

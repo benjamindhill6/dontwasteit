@@ -35,7 +35,9 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
 /** Shown before anything else until the person agrees to the current version of both documents. */
 export function AgreeScreen() {
-  const { refresh, signOut } = useAuth()
+  const { refresh, signOut, org } = useAuth()
+  const isPantry = org?.type === 'pantry'
+  const [donee, setDonee] = useState(false)
   const [open, setOpen] = useState<LegalDoc | null>(null)
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -63,8 +65,14 @@ export function AgreeScreen() {
         <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
         <span>I have read and agree to the User Agreement and the Privacy Policy.</span>
       </label>
+      {isPantry && (
+        <label className="check big-check">
+          <input type="checkbox" checked={donee} onChange={(e) => setDonee(e.target.checked)} />
+          <span>For {org!.legal_name || org!.name}, I confirm that food we receive through the app will be used only for the care of the needy, will not be sold or traded, and that we give donors nothing in exchange for it.</span>
+        </label>
+      )}
       {err && <p className="error" role="alert">{err}</p>}
-      <button className="btn big" disabled={!checked || busy} onClick={agree}>{busy ? 'Saving…' : 'Agree and continue'}</button>
+      <button className="btn big" disabled={!checked || (isPantry && !donee) || busy} onClick={agree}>{busy ? 'Saving…' : 'Agree and continue'}</button>
       <button className="btn link" onClick={signOut}>Sign out</button>
       {open && (
         <Sheet title={open.short} onClose={() => setOpen(null)}>

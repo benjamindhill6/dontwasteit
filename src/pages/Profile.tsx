@@ -71,6 +71,7 @@ export function OrgForm({ org, onSaved, onCreated, admin, title }: {
     delivery_miles: org.delivery_miles != null ? String(org.delivery_miles) : '',
     pickup_miles: org.pickup_miles != null ? String(org.pickup_miles) : '',
     is_philabundance: org.is_philabundance ?? false, is_share: org.is_share ?? false,
+    legal_name: org.legal_name ?? '', ein: org.ein ?? '',
   })
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -115,6 +116,14 @@ export function OrgForm({ org, onSaved, onCreated, admin, title }: {
       )}
       <Note />
       {pantry && <>
+        <label>Legal name
+          <input required value={f.legal_name} onChange={(e) => setF({ ...f, legal_name: e.target.value })} />
+          <span className="muted">The tax-exempt organization that receives the food. If a church runs your pantry, this is usually the church's legal name.</span>
+        </label>
+        <label>EIN (federal tax ID)
+          <input required inputMode="numeric" placeholder="12-3456789" pattern="\d{2}-?\d{7}" title="9 digits, like 12-3456789" value={f.ein} onChange={(e) => setF({ ...f, ein: e.target.value })} />
+          <span className="muted">Shown on donation reports so restaurants and stores can document what they gave you.</span>
+        </label>
         <label className="check big-check"><input type="checkbox" checked={f.is_philabundance} onChange={(e) => setF({ ...f, is_philabundance: e.target.checked })} /> Philabundance client</label>
         <label className="check big-check"><input type="checkbox" checked={f.is_share} onChange={(e) => setF({ ...f, is_share: e.target.checked })} /> SHARE client</label>
       </>}
